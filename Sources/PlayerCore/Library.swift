@@ -46,7 +46,6 @@ public struct Settings: Codable, Equatable, Sendable {
     public var skin = "dark"
     public var accent = ""            // puste = kolor skórki, inaczej RRGGBB
     public var showSpectrum = true
-    public var quitOnClose = true
     public var resumeOnStart = false
     public var autoPlayAdded = false
     public var seekStep = 5
@@ -65,7 +64,7 @@ public struct Settings: Codable, Equatable, Sendable {
     public init(from decoder: any Swift.Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         func read<T: Decodable>(_ key: CodingKeys, _ value: inout T) { if let v = try? c.decode(T.self, forKey: key) { value = v } }
-        read(.skin, &skin); read(.accent, &accent); read(.showSpectrum, &showSpectrum); read(.quitOnClose, &quitOnClose)
+        read(.skin, &skin); read(.accent, &accent); read(.showSpectrum, &showSpectrum)
         read(.resumeOnStart, &resumeOnStart); read(.autoPlayAdded, &autoPlayAdded); read(.seekStep, &seekStep); read(.globalHotkeys, &globalHotkeys)
         read(.skipDuplicates, &skipDuplicates); read(.showNumbers, &showNumbers); read(.twoLineRows, &twoLineRows)
         read(.normalization, &normalization); read(.fadeSeconds, &fadeSeconds)
@@ -181,5 +180,24 @@ extension Library {
             try? FileManager.default.copyItem(at: support.appendingPathComponent("Odtwarzacz"), to: folder)
         }
         return folder.appendingPathComponent("library.json")
+    }
+}
+
+extension Library {
+    /// Nazwy nadane przez program są zapisane w pliku — po zmianie języka tłumaczymy je na bieżący.
+    /// Nazwy wpisane przez użytkownika zostają bez zmian.
+    mutating func translateDefaultNames(_ localized: (String) -> String = { NSLocalizedString($0, comment: "") }) {
+        let english = ["Domyślna": "Default", "Biblioteka": "Library", "Nowa lista": "New list",
+                       "Najlepiej oceniane": "Top rated", "Najczęściej grane": "Most played",
+                       "Ostatnio dodane": "Recently added", "Nigdy niegrane": "Never played"]
+        func translated(_ name: String) -> String {
+            if let found = english.first(where: { name == $0.key || name == $0.value }) { return localized(found.key) }
+            for prefix in ["Lista ", "List "] where name.hasPrefix(prefix) {
+                if let number = Int(name.dropFirst(prefix.count)) { return String(format: localized("Lista %lld"), number) }
+            }
+            return name
+        }
+        for i in playlists.indices { playlists[i].name = translated(playlists[i].name) }
+        for i in smart.indices { smart[i].name = translated(smart[i].name) }
     }
 }

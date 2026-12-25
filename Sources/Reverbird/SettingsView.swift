@@ -29,7 +29,6 @@ struct SettingsView: View {
     var body: some View {
         TabView(selection: $tab.selected) {
             page("Ogólne", "gearshape", "general") {
-                Toggle("Zamknięcie okna kończy program", isOn: $model.library.settings.quitOnClose)
                 Toggle("Przy starcie wróć do ostatniego utworu i miejsca", isOn: $model.library.settings.resumeOnStart)
                 Picker("Język", selection: Binding(get: { language.code }, set: { language.set($0) })) {
                     Text("Jak w systemie").tag("")

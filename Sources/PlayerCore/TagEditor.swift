@@ -19,7 +19,7 @@ extension Tools {
             process.waitUntilExit()
             guard process.terminationStatus == 0 else {
                 let line = String(decoding: complaint, as: UTF8.self).split(separator: "\n").last.map(String.init)
-                throw DecodeError(errorDescription: line ?? "FFmpeg zakończył się błędem.")
+                throw DecodeError(errorDescription: line ?? String(localized: "FFmpeg zakończył się błędem."))
             }
         }.value
     }

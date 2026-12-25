@@ -117,7 +117,7 @@ struct LibraryView: View {
                 playSelected(shown, ids)
             }
             HStack {
-                Text(media.scanning ?? (model.library.folders.isEmpty ? "Dodaj folder z muzyką, żeby zbudować bibliotekę." : ""))
+                Text(media.scanning ?? (model.library.folders.isEmpty ? String(localized: "Dodaj folder z muzyką, żeby zbudować bibliotekę.") : ""))
                 Spacer()
                 Text("\(shown.count) utw. · \(clock(shown.reduce(0) { $0 + $1.duration }))")
             }

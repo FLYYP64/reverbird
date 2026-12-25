@@ -127,7 +127,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if model.playlist.tracks.count > before { model.play(model.playlist.tracks[before].id) }
     }
 
-    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { model.library.settings.quitOnClose }
+    // Zamknięcie okna nie kończy programu (muzyka gra dalej, ikona zostaje w Docku) — kończy go ⌘Q.
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
+    // Kliknięcie ikony w Docku przywraca zamknięte okno (SwiftUI samo tego nie robi).
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        if !hasVisibleWindows { NSApp.windows.first { $0.identifier?.rawValue == "main" }?.makeKeyAndOrderFront(nil) }
+        return true
+    }
     func applicationWillTerminate(_ notification: Notification) { model.save() }
 
     func openFiles() {

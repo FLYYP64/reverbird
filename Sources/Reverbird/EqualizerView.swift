@@ -13,7 +13,7 @@ struct EqualizerView: View {
         VStack(spacing: 10) {
             header
             HStack(alignment: .top, spacing: 0) {
-                column("Wzm.", value: Binding(get: { Double(model.library.preamp) },
+                column(String(localized: "Wzm."), value: Binding(get: { Double(model.library.preamp) },
                                              set: { model.setPreamp(Float($0)) }))
                 scale
                 HStack(spacing: 0) {

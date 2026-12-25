@@ -71,6 +71,7 @@ public final class PlayerModel: ObservableObject {
         self.stateFile = stateFile
         media = MediaLibrary(file: stateFile.deletingLastPathComponent().appendingPathComponent("media.json"))
         library = Library.load(from: stateFile)
+        library.translateDefaultNames()
         order.shuffle = library.shuffle
         order.repeatMode = library.repeatMode
         engine.volume = library.volume
