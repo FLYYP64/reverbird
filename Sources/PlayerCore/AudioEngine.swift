@@ -8,7 +8,7 @@ public struct Segment: Equatable, Sendable {
 }
 
 /// Dwa „talerze” (decki), żeby dało się miksować utwory, a za nimi wspólny tor:
-/// efekty → korektor → głośność.
+/// efekty → korektor → wtyczki → głośność.
 @MainActor
 public final class AudioEngine {
     private final class Deck {
@@ -72,6 +72,8 @@ public final class AudioEngine {
     private let reverb = AVAudioUnitReverb()
     private let bass = AVAudioUnitEQ(numberOfBands: 1)
     private let eq = AVAudioUnitEQ(numberOfBands: EQ.frequencies.count)
+    private let format: AVAudioFormat      // format całego toru za deckami
+    private var plugins: [AVAudioUnit] = []
 
     public init() {
         FXUnit.register
@@ -80,7 +82,7 @@ public final class AudioEngine {
         for unit in chain + decks.flatMap({ [$0.player, $0.mixer, $0.level] }) { engine.attach(unit) }
         // Od miksera decka w dół format jest stały; mikser przelicza to, co dostaje z pliku.
         let rate = engine.outputNode.outputFormat(forBus: 0).sampleRate
-        let format = AVAudioFormat(standardFormatWithSampleRate: rate > 0 ? rate : 48000, channels: 2)!
+        format = AVAudioFormat(standardFormatWithSampleRate: rate > 0 ? rate : 48000, channels: 2)!
         for (from, to) in zip(chain, chain.dropFirst()) { engine.connect(from, to: to, format: format) }
         engine.connect(eq, to: engine.mainMixerNode, format: format)
         for deck in decks {
@@ -124,6 +126,42 @@ public final class AudioEngine {
         for (band, gain) in zip(eq.bands, gains) { band.gain = gain }
         eq.globalGain = enabled ? preamp : 0
         eq.bypass = !enabled
+    }
+
+    /// Czy wtyczka umie pracować w formacie toru (podłączenie nieobsługiwanego wywala program).
+    public func accepts(_ unit: AVAudioUnit) -> Bool {
+        let au = unit.auAudioUnit
+        guard au.inputBusses.count > 0, au.outputBusses.count > 0 else { return false }
+        do {
+            try au.inputBusses[0].setFormat(format)
+            try au.outputBusses[0].setFormat(format)
+            return true
+        } catch { return false }
+    }
+
+    /// Wstawia wtyczki między korektor a wyjście, także w trakcie grania.
+    public func setPlugins(_ units: [AVAudioUnit]) {
+        guard units != plugins else { return }
+        let running = engine.isRunning
+        if running { engine.pause() }
+        engine.disconnectNodeOutput(eq)
+        for unit in plugins { engine.disconnectNodeOutput(unit) }
+        for unit in plugins where !units.contains(unit) { engine.detach(unit) }
+        for unit in units where !plugins.contains(unit) { engine.attach(unit) }
+        plugins = units
+        let chain: [AVAudioNode] = [eq] + units + [engine.mainMixerNode]
+        for (from, to) in zip(chain, chain.dropFirst()) { engine.connect(from, to: to, format: format) }
+        if running { try? engine.start() }
+    }
+
+    /// Wtyczki w kolejności, w jakiej faktycznie płynie przez nie dźwięk.
+    var pluginPath: [AVAudioUnit] {
+        var path: [AVAudioUnit] = [], node: AVAudioNode = eq
+        while let next = engine.outputConnectionPoints(for: node, outputBus: 0).first?.node as? AVAudioUnit {
+            path.append(next)
+            node = next
+        }
+        return path
     }
 
     /// Poprawka głośności bieżącego utworu w dB.

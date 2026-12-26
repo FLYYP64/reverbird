@@ -11,6 +11,7 @@ Reverbird is an independent project and is not affiliated with AIMP.
 - **Playback:** playlists, queue, bookmarks, ratings, shuffle and repeat, gapless CUE sheets
 - **Formats:** MP3, AAC, ALAC, FLAC, WAV and AIFF natively; Ogg Vorbis, Opus, APE, WavPack, WMA, Musepack, DSD, AC-3, DTS and more through FFmpeg; MIDI; tracker modules through libopenmpt
 - **Sound:** 20-band equalizer, effects (echo, reverb, chorus, flanger, enhancer, bass), tempo, pitch and speed control, voice removal
+- **Plugins:** Audio Unit effects (the macOS plugin format, not VST), chained after the equalizer, each with its own window; a plugin that brings the app down while being turned on is switched off at the next launch
 - **Mixing:** ReplayGain normalization, crossfade, fades, silence trimming
 - **Library:** music folders, search, smart playlists
 - **Tools:** tag editor and audio converter

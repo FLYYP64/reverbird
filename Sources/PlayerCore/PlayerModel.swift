@@ -1,3 +1,4 @@
+import AVFoundation
 import Combine
 import Foundation
 
@@ -44,6 +45,10 @@ public final class PlayerModel: ObservableObject {
     public var onChange: () -> Void = {}   // dla „Teraz odtwarzane”
 
     let engine = AudioEngine()
+    var pluginUnits: [UUID: AVAudioUnit] = [:]
+    var pluginTask: Task<Void, Never>?
+    var trial: Set<UUID> = []      // wtyczki, które jeszcze nie zagrały bez awarii
+    var trialPlayed = 0.0
     let stateFile: URL
     var order = PlayOrder()
     var playingList: UUID?
@@ -99,6 +104,7 @@ public final class PlayerModel: ObservableObject {
                 self.tick()
             }
         }
+        startPlugins()
         if library.settings.resumeOnStart { restore() }
     }
 
@@ -160,6 +166,9 @@ public final class PlayerModel: ObservableObject {
         var state = library
         state.lastTrack = currentID
         state.lastPosition = currentID == nil ? 0 : engine.position
+        for i in state.plugins.indices {
+            if let unit = pluginUnits[state.plugins[i].id] { state.plugins[i].state = Self.state(of: unit) }
+        }
         do { try state.save(to: stateFile) }
         catch { message = String(localized: "Nie udało się zapisać playlist: \(error.localizedDescription)") }
     }
@@ -313,6 +322,10 @@ public final class PlayerModel: ObservableObject {
     }
 
     private func tick() {
+        if !trial.isEmpty, engine.isPlaying {      // 3 s grania bez awarii = wtyczki są w porządku
+            trialPlayed += 0.1
+            if trialPlayed >= 3 { endPluginTrial() }
+        }
         let now = ContinuousClock.now
         let passed = min((now - lastTick) / .seconds(1), 0.5)
         lastTick = now

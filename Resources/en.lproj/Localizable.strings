@@ -331,3 +331,12 @@
 "Zła nazwa użytkownika lub hasło." = "Wrong user name or password.";
 "Nie udało się pobrać pliku z chmury." = "Could not download the file from the cloud.";
 "Zamknięcie okna kończy program" = "Closing the window quits the app";
+"Wtyczki" = "Plugins";
+"Brak wtyczek." = "No plugins.";
+"Dodaj wtyczkę" = "Add plugin";
+"Pokaż okno" = "Show window";
+"Wyżej" = "Move up";
+"Niżej" = "Move down";
+"Efekty Audio Unit działają po korektorze, w kolejności z listy." = "Audio Unit effects run after the equalizer, in the order listed.";
+"Nie można włączyć wtyczki: %@" = "Could not turn on the plugin: %@";
+"Program przerwał działanie przy włączaniu wtyczek, więc je wyłączono: %@" = "The app quit unexpectedly while turning plugins on, so they were turned off: %@";

@@ -134,7 +134,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if !hasVisibleWindows { NSApp.windows.first { $0.identifier?.rawValue == "main" }?.makeKeyAndOrderFront(nil) }
         return true
     }
-    func applicationWillTerminate(_ notification: Notification) { model.save() }
+    func applicationWillTerminate(_ notification: Notification) {
+        model.endPluginTrial()
+        model.save()
+    }
 
     func openFiles() {
         let panel = NSOpenPanel()

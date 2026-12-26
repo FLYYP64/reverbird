@@ -77,6 +77,9 @@ struct SettingsView: View {
                     }
                 }
             }
+            page("Wtyczki", "puzzlepiece.extension", "plugins") {
+                PluginsView(model: model)
+            }
             page("Serwisy", "network", "services") {
                 ServicesView(model: model)
             }

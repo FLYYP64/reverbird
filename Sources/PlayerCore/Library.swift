@@ -86,6 +86,7 @@ public struct Library: Codable, Equatable, Sendable {
     public var balance: Float = 0
     public var userPresets: [EQPreset] = []
     public var settings = Settings()
+    public var plugins: [Plugin] = []                // efekty Audio Unit, w kolejności toru
     public var effects = Effects()
     public var lastTrack: UUID?
     public var lastPosition: Double = 0
@@ -107,7 +108,7 @@ public struct Library: Codable, Equatable, Sendable {
         playlists = try c.decode([Playlist].self, forKey: .playlists)
         func read<T: Decodable>(_ key: CodingKeys, _ value: inout T) { if let v = try? c.decode(T.self, forKey: key) { value = v } }
         read(.selected, &selected); read(.volume, &volume); read(.shuffle, &shuffle); read(.repeatMode, &repeatMode)
-        read(.eqEnabled, &eqEnabled); read(.eqGains, &eqGains); read(.preamp, &preamp); read(.balance, &balance)
+        read(.eqEnabled, &eqEnabled); read(.eqGains, &eqGains); read(.preamp, &preamp); read(.balance, &balance); read(.plugins, &plugins)
         read(.userPresets, &userPresets); read(.settings, &settings); read(.lastPosition, &lastPosition)
         read(.effects, &effects)
         read(.stats, &stats); read(.bookmarks, &bookmarks); read(.folders, &folders); read(.smart, &smart); read(.stations, &stations); read(.podcasts, &podcasts); read(.alarms, &alarms); read(.servers, &servers); read(.scrobbles, &scrobbles)
