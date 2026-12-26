@@ -330,3 +330,4 @@
 "Gotowe: %lld z %lld." = "Done: %lld of %lld.";
 "Zła nazwa użytkownika lub hasło." = "Wrong user name or password.";
 "Nie udało się pobrać pliku z chmury." = "Could not download the file from the cloud.";
+"Zamknięcie okna kończy program" = "Closing the window quits the app";

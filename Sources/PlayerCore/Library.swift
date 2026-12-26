@@ -46,6 +46,7 @@ public struct Settings: Codable, Equatable, Sendable {
     public var skin = "dark"
     public var accent = ""            // puste = kolor skórki, inaczej RRGGBB
     public var showSpectrum = true
+    public var quitOnWindowClose = false
     public var resumeOnStart = false
     public var autoPlayAdded = false
     public var seekStep = 5
@@ -64,7 +65,7 @@ public struct Settings: Codable, Equatable, Sendable {
     public init(from decoder: any Swift.Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         func read<T: Decodable>(_ key: CodingKeys, _ value: inout T) { if let v = try? c.decode(T.self, forKey: key) { value = v } }
-        read(.skin, &skin); read(.accent, &accent); read(.showSpectrum, &showSpectrum)
+        read(.skin, &skin); read(.accent, &accent); read(.showSpectrum, &showSpectrum); read(.quitOnWindowClose, &quitOnWindowClose)
         read(.resumeOnStart, &resumeOnStart); read(.autoPlayAdded, &autoPlayAdded); read(.seekStep, &seekStep); read(.globalHotkeys, &globalHotkeys)
         read(.skipDuplicates, &skipDuplicates); read(.showNumbers, &showNumbers); read(.twoLineRows, &twoLineRows)
         read(.normalization, &normalization); read(.fadeSeconds, &fadeSeconds)
