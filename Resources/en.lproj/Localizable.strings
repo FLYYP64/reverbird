@@ -340,3 +340,12 @@
 "Efekty Audio Unit działają po korektorze, w kolejności z listy." = "Audio Unit effects run after the equalizer, in the order listed.";
 "Nie można włączyć wtyczki: %@" = "Could not turn on the plugin: %@";
 "Program przerwał działanie przy włączaniu wtyczek, więc je wyłączono: %@" = "The app quit unexpectedly while turning plugins on, so they were turned off: %@";
+"YouTube" = "YouTube";
+"Adres filmu na YouTube" = "YouTube video address";
+"Zapisuje sam dźwięk jednego filmu jako MP3 i dodaje go do biblioteki. Wymaga: brew install yt-dlp ffmpeg deno" = "Saves the audio of a single video as MP3 and adds it to the library. Requires: brew install yt-dlp ffmpeg deno";
+"To nie jest adres filmu na YouTube." = "This is not a YouTube video address.";
+"Potrzebny yt-dlp: brew install yt-dlp" = "yt-dlp is required: brew install yt-dlp";
+"Potrzebne środowisko JavaScript: brew install deno" = "A JavaScript runtime is required: brew install deno";
+"Nie udało się pobrać dźwięku z YouTube." = "Could not download the audio from YouTube.";
+"Dodano do biblioteki: %@" = "Added to the library: %@";
+"Przerwano pobieranie." = "Download cancelled.";

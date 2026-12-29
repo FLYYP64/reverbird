@@ -27,6 +27,9 @@ public final class PlayerModel: ObservableObject {
     public var recordingsFolder = PlayerModel.musicFolder("Nagrania")
     public var podcastsFolder = PlayerModel.musicFolder("Podcasty")
     public var cloudFolder = PlayerModel.musicFolder("Chmura")
+    public var youTubeFolder = PlayerModel.musicFolder("YouTube")
+    @Published public internal(set) var youTubeProgress: Double?   // 0…1, `nil` gdy nic się nie pobiera
+    var youTubeTask: Task<Void, Never>?
     var radio: RadioStream?
     @Published public internal(set) var sleepAt: Date?
     @Published public var stopAfterCurrent = false

@@ -156,6 +156,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
     func applicationWillTerminate(_ notification: Notification) {
+        model.cancelYouTube()
         model.endPluginTrial()
         model.save()
     }

@@ -11,6 +11,7 @@ private final class OnlineState: ObservableObject {
     @Published var podcast: UUID?
     @Published var busy: Set<String> = []
     @Published var status = ""
+    @Published var video = ""
 }
 
 struct OnlineView: View {
@@ -24,12 +25,14 @@ struct OnlineView: View {
             Picker("", selection: $state.tab) {
                 Text("Radio").tag(0)
                 Text("Podcasty").tag(1)
-                Text("Chmura").tag(2)
+                Text("YouTube").tag(2)
+                Text("Chmura").tag(3)
             }
-            .pickerStyle(.segmented).labelsHidden().frame(width: 320).padding(10)
+            .pickerStyle(.segmented).labelsHidden().frame(width: 400).padding(10)
             switch state.tab {
             case 0: radio
             case 1: podcasts
+            case 2: youTube
             default: CloudView(model: model)
             }
             HStack {
@@ -175,6 +178,39 @@ struct OnlineView: View {
                 }
             }
         }
+    }
+
+    // MARK: YouTube
+
+    private var youTube: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                TextField("Adres filmu na YouTube", text: $state.video).onSubmit(downloadVideo)
+                Button("Pobierz", action: downloadVideo).disabled(state.video.isEmpty || model.youTubeProgress != nil)
+            }
+            if let progress = model.youTubeProgress {
+                HStack {
+                    // Po pobraniu FFmpeg robi MP3, a tego postępu yt-dlp nie podaje.
+                    if progress > 0 && progress < 1 { ProgressView(value: progress) } else { ProgressView().progressViewStyle(.linear) }
+                    Button("Przerwij") { model.cancelYouTube() }
+                }
+            }
+            Text("Zapisuje sam dźwięk jednego filmu jako MP3 i dodaje go do biblioteki. Wymaga: brew install yt-dlp ffmpeg deno")
+                .font(.caption).foregroundStyle(.secondary)
+            Spacer()
+            Button("Pokaż pobrane") { open(model.youTubeFolder) }
+        }
+        .padding(.horizontal, 10)
+    }
+
+    private func downloadVideo() {
+        guard model.youTubeProgress == nil else { return }
+        guard let url = YouTube.address(state.video) else {
+            state.status = String(localized: "To nie jest adres filmu na YouTube.")
+            return
+        }
+        (state.video, state.status) = ("", "")
+        model.downloadFromYouTube(url)
     }
 
     private func subscribe() {

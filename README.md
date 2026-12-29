@@ -16,6 +16,7 @@ Reverbird is an independent project and is not affiliated with AIMP.
 - **Library:** music folders, search, smart playlists
 - **Tools:** tag editor and audio converter
 - **Online:** internet radio with recording and a station directory ([radio-browser.info](https://www.radio-browser.info)), podcasts, scrobbling to ListenBrainz, Last.fm and Libre.fm
+- **YouTube:** saves the audio of a single video as MP3 and adds it to the library, through yt-dlp
 - **Cloud:** iCloud Drive, Google Drive, Dropbox and OneDrive through their sync folders, plus WebDAV servers (Nextcloud, ownCloud, NAS)
 - **Automation:** sleep timer, scheduler and alarm, global keyboard shortcuts, media keys
 - **Looks:** four skins and a custom accent color
@@ -26,13 +27,14 @@ Reverbird is an independent project and is not affiliated with AIMP.
 - A Swift 6 toolchain (the Xcode Command Line Tools are enough)
 - [FFmpeg](https://ffmpeg.org), for the non-native formats, the converter, the tag editor and parts of internet radio
 - Optional: libopenmpt, for tracker modules
+- Optional: [yt-dlp](https://github.com/yt-dlp/yt-dlp) and a JavaScript runtime (Deno, Node, Bun or QuickJS), for YouTube. Download only what you have the right to; YouTube's terms restrict downloading.
 
 ```bash
 xcode-select --install
 ```
 
 ```bash
-brew install ffmpeg libopenmpt
+brew install ffmpeg libopenmpt yt-dlp deno
 ```
 
 ## Build and run

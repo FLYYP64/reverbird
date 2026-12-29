@@ -34,6 +34,7 @@ func until(_ timeout: Double = 10, _ condition: () -> Bool) async throws -> Doub
     // Testy nie mogą sięgać do pęku kluczy ani do folderu Muzyka użytkownika.
     m.scrobbler = Scrobbler(secrets: MemorySecrets())
     (m.recordingsFolder, m.podcastsFolder, m.cloudFolder) = (dir.appendingPathComponent("r"), dir.appendingPathComponent("p"), dir.appendingPathComponent("c"))
+    m.youTubeFolder = dir.appendingPathComponent("y")
     return m
 }
 
