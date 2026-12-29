@@ -81,6 +81,19 @@ echo "FILE:$out/Tytul [abc].mp3"
     }
 }
 
+@MainActor @Test(arguments: [(YouTube.Format.mp3, "mp3"), (.original, "best"), (.flac, "flac"), (.wav, "wav")])
+func chosenFormatIsPassedOnAndRemembered(format: YouTube.Format, name: String) async throws {
+    let setup = try fakeTools(success)
+    let m = freshModel()
+    m.library.settings.youTubeFormat = format
+    m.downloadFromYouTube(URL(string: "https://youtu.be/abc")!, setup: setup)
+    await m.youTubeTask?.value
+    let arguments = try String(contentsOf: setup.downloader.deletingLastPathComponent().appendingPathComponent("arguments"), encoding: .utf8)
+    #expect(arguments.contains("--audio-format\n\(name)\n") && arguments.contains("--embed-thumbnail") == (format == .mp3))
+    #expect(try JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(m.library.settings)).youTubeFormat == format)
+    #expect(try JSONDecoder().decode(Settings.self, from: Data("{}".utf8)).youTubeFormat == .mp3)
+}
+
 @Test func cancellingStopsTheDownload() async throws {
     let setup = try fakeTools("exec sleep 30")
     let folder = tempDir()

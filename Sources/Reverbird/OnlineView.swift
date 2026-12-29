@@ -190,11 +190,20 @@ struct OnlineView: View {
             }
             if let progress = model.youTubeProgress {
                 HStack {
-                    // Po pobraniu FFmpeg robi MP3, a tego postępu yt-dlp nie podaje.
+                    // Po pobraniu FFmpeg przerabia plik, a tego postępu yt-dlp nie podaje.
                     if progress > 0 && progress < 1 { ProgressView(value: progress) } else { ProgressView().progressViewStyle(.linear) }
                     Button("Przerwij") { model.cancelYouTube() }
                 }
             }
+            Picker("Format", selection: $model.library.settings.youTubeFormat) {
+                Text(verbatim: "MP3").tag(YouTube.Format.mp3)
+                Text("Oryginał (bez konwersji)").tag(YouTube.Format.original)
+                Text(verbatim: "FLAC").tag(YouTube.Format.flac)
+                Text(verbatim: "WAV").tag(YouTube.Format.wav)
+            }
+            .fixedSize()
+            Text("YouTube ma tylko dźwięk stratny. Oryginał, FLAC i WAV brzmią tak samo, a oryginał zajmuje najmniej miejsca. Okładkę zapisuje tylko MP3.")
+                .font(.caption).foregroundStyle(.secondary)
             Picker("Logowanie z przeglądarki", selection: $model.library.settings.youTubeBrowser) {
                 Text("Bez logowania").tag("")
                 ForEach(browsers, id: \.self) { Text(verbatim: $0.name).tag($0.rawValue) }
@@ -202,7 +211,7 @@ struct OnlineView: View {
             .fixedSize()
             Text("Potrzebne tylko, gdy YouTube każe się zalogować. Pobieranie idzie wtedy z Twojego konta, a przy dużej liczbie filmów YouTube może je zablokować.")
                 .font(.caption).foregroundStyle(.secondary)
-            Text("Zapisuje sam dźwięk jednego filmu jako MP3 i dodaje go do biblioteki. Wymaga: brew install yt-dlp ffmpeg deno")
+            Text("Zapisuje sam dźwięk jednego filmu i dodaje go do biblioteki. Wymaga: brew install yt-dlp ffmpeg deno")
                 .font(.caption).foregroundStyle(.secondary)
             Spacer()
             Button("Pokaż pobrane") { open(model.youTubeFolder) }

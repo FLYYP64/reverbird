@@ -59,6 +59,7 @@ public struct Settings: Codable, Equatable, Sendable {
     public var crossfadeSeconds: Double = 0  // miksowanie utworów
     public var gapSeconds: Double = 0        // przerwa między utworami
     public var trimSilence = false
+    public var youTubeFormat = YouTube.Format.mp3
     public var youTubeBrowser = ""   // YouTube.Browser; puste = pobieranie bez logowania
 
     public init() {}
@@ -71,7 +72,7 @@ public struct Settings: Codable, Equatable, Sendable {
         read(.skipDuplicates, &skipDuplicates); read(.showNumbers, &showNumbers); read(.twoLineRows, &twoLineRows)
         read(.normalization, &normalization); read(.fadeSeconds, &fadeSeconds)
         read(.crossfadeSeconds, &crossfadeSeconds); read(.gapSeconds, &gapSeconds); read(.trimSilence, &trimSilence)
-        read(.youTubeBrowser, &youTubeBrowser)
+        read(.youTubeFormat, &youTubeFormat); read(.youTubeBrowser, &youTubeBrowser)
     }
 }
 

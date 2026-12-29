@@ -35,6 +35,20 @@ public enum YouTube {
         }
     }
 
+    /// YouTube ma tylko dźwięk stratny (Opus lub AAC): FLAC i WAV nie dodają jakości, ale jej też nie odejmują.
+    public enum Format: String, CaseIterable, Codable, Sendable {
+        case mp3, original, flac, wav
+
+        fileprivate var arguments: [String] {
+            switch self {
+            // Okładka tylko tutaj: WAV jej nie obsługuje, a do FLAC i Opus yt-dlp potrzebuje dodatkowego modułu i bez niego zgłasza błąd.
+            case .mp3: ["--audio-format", "mp3", "--audio-quality", "0", "--embed-thumbnail"]
+            case .original: ["--audio-format", "best"]
+            case .flac, .wav: ["--audio-format", rawValue]
+            }
+        }
+    }
+
     /// Przeglądarki, z których yt-dlp umie wziąć zalogowaną sesję.
     public enum Browser: String, CaseIterable, Sendable {
         case safari, chrome, firefox, brave, edge, opera, vivaldi, chromium
@@ -64,8 +78,8 @@ public enum YouTube {
         return url
     }
 
-    /// Zapisuje dźwięk jednego filmu jako MP3 w najlepszej jakości. Anulowanie zadania przerywa pobieranie.
-    static func download(_ url: URL, into folder: URL, setup: Setup, browser: Browser? = nil,
+    /// Zapisuje dźwięk jednego filmu w najlepszej dostępnej jakości. Anulowanie zadania przerywa pobieranie.
+    static func download(_ url: URL, into folder: URL, setup: Setup, format: Format = .mp3, browser: Browser? = nil,
                          progress: @escaping @Sendable (Double) -> Void) async throws -> URL {
         let files = FileManager.default
         try files.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -76,13 +90,13 @@ public enum YouTube {
         process.executableURL = setup.downloader
         process.arguments = [
             "--ignore-config", "--no-playlist", "-f", "bestaudio/best",
-            "-x", "--audio-format", "mp3", "--audio-quality", "0", "--embed-metadata", "--embed-thumbnail",
+            "-x", "--embed-metadata",
             "--ffmpeg-location", setup.ffmpeg.path, "--js-runtimes", "\(setup.runtime.name):\(setup.runtime.url.path)",
             // Skrypty yt-dlp do zadań YouTube: instalacja przez pip ich nie ma, więc pobiera je z własnego repozytorium.
             "--remote-components", "ejs:github",
             "-P", "home:\(folder.path)", "-P", "temp:\(temp.path)", "-o", "%(title).150B [%(id)s].%(ext)s",
             "--no-simulate", "--progress", "--newline", "--print", "after_move:FILE:%(filepath)s",
-        ] + (browser.map { ["--cookies-from-browser", $0.rawValue] } ?? []) + ["--", url.absoluteString]
+        ] + format.arguments + (browser.map { ["--cookies-from-browser", $0.rawValue] } ?? []) + ["--", url.absoluteString]
         // Python z python.org nie zna certyfikatów, dopóki się ich nie doinstaluje; wskazujemy systemowe.
         process.environment = ["SSL_CERT_FILE": "/etc/ssl/cert.pem"]
             .merging(ProcessInfo.processInfo.environment) { $1 }.merging(["PYTHONUTF8": "1"]) { $1 }
@@ -141,12 +155,13 @@ extension PlayerModel {
     /// Pobiera dźwięk i dokłada go do biblioteki. Naraz trwa jedno pobieranie, także po zamknięciu okna.
     public func downloadFromYouTube(_ url: URL, setup: YouTube.Setup? = nil) {
         guard youTubeProgress == nil else { return }
-        let folder = youTubeFolder, browser = YouTube.Browser(rawValue: library.settings.youTubeBrowser)
+        let folder = youTubeFolder, format = library.settings.youTubeFormat
+        let browser = YouTube.Browser(rawValue: library.settings.youTubeBrowser)
         youTubeProgress = 0
         message = nil
         youTubeTask = Task {
             do {
-                let file = try await YouTube.download(url, into: folder, setup: setup ?? .find(), browser: browser) { value in
+                let file = try await YouTube.download(url, into: folder, setup: setup ?? .find(), format: format, browser: browser) { value in
                     Task { @MainActor in if self.youTubeProgress != nil { self.youTubeProgress = value } }
                 }
                 addFolders([folder])      // znany folder nie dubluje się, a i tak jest skanowany od nowa
