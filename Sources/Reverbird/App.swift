@@ -103,6 +103,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.regular)
         NSApp.activate()
+        // Pliki otwierane w działającym programie odbieramy sami: SwiftUI przy każdym takim zdarzeniu
+        // zamykał i otwierał okno. Plik, którym program uruchomiono, przyszedł już zwykłą drogą.
+        NSAppleEventManager.shared().setEventHandler(self, andSelector: #selector(openDocuments(_:reply:)),
+            forEventClass: AEEventClass(kCoreEventClass), andEventID: AEEventID(kAEOpenDocuments))
         setUpMediaKeys()
         model.onQuit = { NSApp.terminate(nil) }
         let hotkeys = Hotkeys(model: model)
@@ -127,12 +131,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if model.playlist.tracks.count > before { model.play(model.playlist.tracks[before].id) }
     }
 
+    @objc private func openDocuments(_ event: NSAppleEventDescriptor, reply: NSAppleEventDescriptor) {
+        guard let list = event.paramDescriptor(forKeyword: keyDirectObject)?.coerce(toDescriptorType: typeAEList) else { return }
+        let urls = (0..<list.numberOfItems).compactMap { list.atIndex($0 + 1)?.fileURLValue }
+        application(NSApp, open: urls)
+        showMainWindow()
+    }
+
     // Domyślnie zamknięcie okna nie kończy programu: muzyka gra dalej, ikona zostaje w Docku, kończy ⌘Q.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { model.library.settings.quitOnWindowClose }
     // Kliknięcie ikony w Docku przywraca zamknięte okno (SwiftUI samo tego nie robi).
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
-        if !hasVisibleWindows { NSApp.windows.first { $0.identifier?.rawValue == "main" }?.makeKeyAndOrderFront(nil) }
+        if !hasVisibleWindows { showMainWindow() }
         return true
+    }
+    /// Przywraca zamknięte lub zwinięte okno główne. Jeśli w tym uruchomieniu jeszcze nie powstało,
+    /// otwiera je pozycją, którą SwiftUI dodaje dla niego w menu „Okno”.
+    private func showMainWindow() {
+        if let window = NSApp.windows.first(where: { $0.identifier?.rawValue == "main" }) {
+            window.makeKeyAndOrderFront(nil)
+        } else if let menu = NSApp.windowsMenu {
+            menu.update()
+            if let i = menu.items.firstIndex(where: { $0.title == "Reverbird" }) { menu.performActionForItem(at: i) }
+        }
     }
     func applicationWillTerminate(_ notification: Notification) {
         model.endPluginTrial()
