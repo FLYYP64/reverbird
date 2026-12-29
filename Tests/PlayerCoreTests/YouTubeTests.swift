@@ -54,6 +54,33 @@ echo "FILE:$out/Tytul [abc].mp3"
     } throws: { $0.localizedDescription.contains("403") }
 }
 
+@Test func blockedDownloadsExplainWhatToDo() async throws {
+    func failure(_ line: String) async throws -> String {
+        let setup = try fakeTools("echo \"\(line)\" >&2; exit 1")
+        do { _ = try await YouTube.download(URL(string: "https://youtu.be/abc")!, into: tempDir(), setup: setup) { _ in } }
+        catch { return error.localizedDescription }
+        return ""
+    }
+    let bot = try await failure("ERROR: [youtube] abc: Sign in to confirm you’re not a bot. Use --cookies-from-browser")
+    #expect(!bot.isEmpty && !bot.contains("ERROR"))
+    let access = try await failure("PermissionError: [Errno 1] Operation not permitted: Cookies.binarycookies")
+    #expect(!access.isEmpty && !access.contains("Errno"))
+}
+
+@MainActor @Test func chosenBrowserIsPassedOnAndRemembered() async throws {
+    for browser in ["", "firefox"] {
+        let setup = try fakeTools(success)
+        let m = freshModel()
+        m.library.settings.youTubeBrowser = browser
+        m.downloadFromYouTube(URL(string: "https://youtu.be/abc")!, setup: setup)
+        await m.youTubeTask?.value
+        let arguments = try String(contentsOf: setup.downloader.deletingLastPathComponent().appendingPathComponent("arguments"), encoding: .utf8)
+        #expect(arguments.contains("--cookies-from-browser\nfirefox\n") == !browser.isEmpty)
+        #expect(arguments.contains("--cookies-from-browser") == !browser.isEmpty)
+        #expect(try JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(m.library.settings)).youTubeBrowser == browser)
+    }
+}
+
 @Test func cancellingStopsTheDownload() async throws {
     let setup = try fakeTools("exec sleep 30")
     let folder = tempDir()

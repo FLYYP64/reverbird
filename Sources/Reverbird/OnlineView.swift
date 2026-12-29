@@ -195,12 +195,27 @@ struct OnlineView: View {
                     Button("Przerwij") { model.cancelYouTube() }
                 }
             }
+            Picker("Logowanie z przeglądarki", selection: $model.library.settings.youTubeBrowser) {
+                Text("Bez logowania").tag("")
+                ForEach(browsers, id: \.self) { Text(verbatim: $0.name).tag($0.rawValue) }
+            }
+            .fixedSize()
+            Text("Potrzebne tylko, gdy YouTube każe się zalogować. Pobieranie idzie wtedy z Twojego konta, a przy dużej liczbie filmów YouTube może je zablokować.")
+                .font(.caption).foregroundStyle(.secondary)
             Text("Zapisuje sam dźwięk jednego filmu jako MP3 i dodaje go do biblioteki. Wymaga: brew install yt-dlp ffmpeg deno")
                 .font(.caption).foregroundStyle(.secondary)
             Spacer()
             Button("Pokaż pobrane") { open(model.youTubeFolder) }
         }
         .padding(.horizontal, 10)
+    }
+
+    /// Tylko zainstalowane przeglądarki, plus wybrana wcześniej.
+    private var browsers: [YouTube.Browser] {
+        YouTube.Browser.allCases.filter {
+            $0.rawValue == model.library.settings.youTubeBrowser
+                || NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0.bundleID) != nil
+        }
     }
 
     private func downloadVideo() {

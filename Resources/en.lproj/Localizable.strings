@@ -349,3 +349,8 @@
 "Nie udało się pobrać dźwięku z YouTube." = "Could not download the audio from YouTube.";
 "Dodano do biblioteki: %@" = "Added to the library: %@";
 "Przerwano pobieranie." = "Download cancelled.";
+"Logowanie z przeglądarki" = "Sign-in from browser";
+"Bez logowania" = "No sign-in";
+"Potrzebne tylko, gdy YouTube każe się zalogować. Pobieranie idzie wtedy z Twojego konta, a przy dużej liczbie filmów YouTube może je zablokować." = "Only needed when YouTube asks you to sign in. Downloads then use your account, and YouTube may block it if you download a lot.";
+"YouTube chce potwierdzenia, że nie jesteś botem. Spróbuj za jakiś czas albo wybierz przeglądarkę, w której masz zalogowane konto YouTube." = "YouTube wants to confirm you are not a bot. Try again later, or choose a browser where you are signed in to YouTube.";
+"macOS nie pozwala odczytać logowania z przeglądarki. Włącz Reverbird w: Ustawienia systemowe → Prywatność i ochrona → Pełny dostęp do dysku." = "macOS does not allow reading the browser sign-in. Turn on Reverbird in System Settings → Privacy & Security → Full Disk Access.";
