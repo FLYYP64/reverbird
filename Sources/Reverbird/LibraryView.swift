@@ -9,6 +9,7 @@ enum LibrarySection: Hashable {
 final class LibraryState: ObservableObject {
     @Published var section: LibrarySection? = .all
     @Published var search = ""
+    @Published var onlySuspect = false
     @Published var selection: Set<UUID> = []
     @Published var order: [KeyPathComparator<Track>] = []
     @Published var editing: SmartPlaylist?
@@ -35,6 +36,7 @@ struct LibraryView: View {
                 "\($0.display) \($0.album) \($0.genre)".range(of: query, options: [.caseInsensitive, .diacriticInsensitive]) != nil
             }
         }
+        if state.onlySuspect { found = found.filter { [.suspect, .uncertain].contains(model.losslessCheck($0)?.verdict) } }
         return state.order.isEmpty ? found : found.sorted(using: state.order)
     }
 
@@ -91,6 +93,8 @@ struct LibraryView: View {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
                 TextField("Szukaj", text: $state.search).textFieldStyle(.plain)
                 if let smart { Button("Edytuj reguły…") { state.editing = smart } }
+                Toggle("Tylko podejrzane", isOn: $state.onlySuspect)
+                    .help("Pliki bezstratne, które wyglądają na przerobione z MP3. Sprawdzisz je z menu pod prawym przyciskiem.")
                 Button("Odtwórz wszystko") { play(shown, from: 0) }.disabled(shown.isEmpty)
                 Button("Odśwież") { model.rescan() }.disabled(model.library.folders.isEmpty)
             }
@@ -101,6 +105,9 @@ struct LibraryView: View {
                 TableColumn("Album", value: \.album)
                 TableColumn("Gatunek", value: \.genre).width(ideal: 80)
                 TableColumn("Czas", value: \.duration) { Text(clock($0.duration)).monospacedDigit() }.width(55)
+                TableColumn("Jakość") { track in
+                    if let check = model.losslessCheck(track) { LosslessMark(check: check) }
+                }.width(50)
                 TableColumn("Ocena") { track in
                     Stars(rating: model.rating(track), color: skin.accent) { model.setRating($0, for: track) }
                 }.width(90)
@@ -112,12 +119,13 @@ struct LibraryView: View {
                     Divider()
                     Button("Edytuj tagi…") { tools.editTags(shown.filter { ids.contains($0.id) }) }
                     Button("Konwertuj…") { tools.convert(shown.filter { ids.contains($0.id) }) }
+                    LosslessButton(model: model) { shown.filter { ids.contains($0.id) } }
                 }
             } primaryAction: { ids in
                 playSelected(shown, ids)
             }
             HStack {
-                Text(media.scanning ?? (model.library.folders.isEmpty ? String(localized: "Dodaj folder z muzyką, żeby zbudować bibliotekę.") : ""))
+                Text(media.scanning ?? (model.library.folders.isEmpty ? String(localized: "Dodaj folder z muzyką, żeby zbudować bibliotekę.") : model.message ?? ""))
                 Spacer()
                 Text("\(shown.count) utw. · \(clock(shown.reduce(0) { $0 + $1.duration }))")
             }

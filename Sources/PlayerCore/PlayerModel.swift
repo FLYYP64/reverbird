@@ -30,6 +30,8 @@ public final class PlayerModel: ObservableObject {
     public var youTubeFolder = PlayerModel.musicFolder("YouTube")
     @Published public internal(set) var youTubeProgress: Double?   // 0…1, `nil` gdy nic się nie pobiera
     var youTubeTask: Task<Void, Never>?
+    @Published public internal(set) var isChecking = false     // trwa sprawdzanie, czy pliki są naprawdę bezstratne
+    var checkTask: Task<Void, Never>?
     var radio: RadioStream?
     @Published public internal(set) var sleepAt: Date?
     @Published public var stopAfterCurrent = false

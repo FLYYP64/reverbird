@@ -32,6 +32,42 @@ extension View {
     }
 }
 
+/// Wynik sprawdzenia, czy plik jest naprawdę bezstratny; pełne wyjaśnienie po najechaniu.
+struct LosslessMark: View {
+    let check: LosslessCheck
+
+    var body: some View {
+        let at = ((check.cutoff ?? 0) / 1000).formatted(.number.precision(.fractionLength(1)))
+        switch check.verdict {
+        case .suspect:
+            mark("exclamationmark.triangle.fill", .orange,
+                 String(localized: "Wygląda na przerobiony z pliku stratnego (np. MP3): dźwięk urywa się przy \(at) kHz."))
+        case .uncertain:
+            mark("questionmark.circle", .yellow,
+                 String(localized: "Może pochodzić z MP3 320 lub Opus: dźwięk urywa się przy \(at) kHz. Niektóre prawdziwe płyty też tak mają."))
+        case .clean:
+            mark("checkmark.seal", .secondary, String(localized: "Brak śladów kompresji stratnej."))
+        case .unknown:
+            mark("minus.circle", .secondary, String(localized: "Za mało wysokich tonów, żeby to ocenić."))
+        }
+    }
+
+    private func mark(_ icon: String, _ color: Color, _ text: String) -> some View {
+        Image(systemName: icon).foregroundStyle(color).help(text).accessibilityLabel(text)
+    }
+}
+
+/// Pozycja menu wspólna dla playlisty i biblioteki.
+struct LosslessButton: View {
+    let model: PlayerModel
+    let tracks: () -> [Track]
+
+    var body: some View {
+        if model.isChecking { Button("Przerwij sprawdzanie jakości") { model.cancelLosslessCheck() } }
+        else { Button("Sprawdź, czy naprawdę bezstratny") { model.checkLossless(tracks()) } }
+    }
+}
+
 private final class TagForm: ObservableObject {
     @Published var values: [TagField: String] = [:]
     @Published var original: [TagField: String] = [:]

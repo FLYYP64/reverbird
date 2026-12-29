@@ -14,7 +14,7 @@ Reverbird is an independent project and is not affiliated with AIMP.
 - **Plugins:** Audio Unit effects (the macOS plugin format, not VST), chained after the equalizer, each with its own window; a plugin that brings the app down while being turned on is switched off at the next launch
 - **Mixing:** ReplayGain normalization, crossfade, fades, silence trimming
 - **Library:** music folders, search, smart playlists
-- **Tools:** tag editor and audio converter
+- **Tools:** tag editor, audio converter, and a check that finds "lossless" files converted from MP3 or other lossy formats
 - **Online:** internet radio with recording and a station directory ([radio-browser.info](https://www.radio-browser.info)), podcasts, scrobbling to ListenBrainz, Last.fm and Libre.fm
 - **YouTube:** saves the audio of a single video (MP3, the original stream, FLAC or WAV) and adds it to the library, through yt-dlp
 - **Cloud:** iCloud Drive, Google Drive, Dropbox and OneDrive through their sync folders, plus WebDAV servers (Nextcloud, ownCloud, NAS)

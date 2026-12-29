@@ -356,3 +356,17 @@
 "macOS nie pozwala odczytać logowania z przeglądarki. Włącz Reverbird w: Ustawienia systemowe → Prywatność i ochrona → Pełny dostęp do dysku." = "macOS does not allow reading the browser sign-in. Turn on Reverbird in System Settings → Privacy & Security → Full Disk Access.";
 "Oryginał (bez konwersji)" = "Original (no conversion)";
 "YouTube ma tylko dźwięk stratny. Oryginał, FLAC i WAV brzmią tak samo, a oryginał zajmuje najmniej miejsca. Okładkę zapisuje tylko MP3." = "YouTube only has lossy audio. Original, FLAC and WAV sound the same, and the original takes the least space. Only MP3 keeps the cover.";
+"Sprawdzam jakość: %lld z %lld" = "Checking quality: %lld of %lld";
+"Sprawdzono: %lld" = "Checked: %lld";
+"podejrzane: %lld" = "suspicious: %lld";
+"niepewne: %lld" = "uncertain: %lld";
+"pominięte, bo to formaty stratne: %lld" = "skipped as lossy formats: %lld";
+"błędy: %lld" = "errors: %lld";
+"Wygląda na przerobiony z pliku stratnego (np. MP3): dźwięk urywa się przy %@ kHz." = "Looks converted from a lossy file (such as MP3): the sound cuts off at %@ kHz.";
+"Może pochodzić z MP3 320 lub Opus: dźwięk urywa się przy %@ kHz. Niektóre prawdziwe płyty też tak mają." = "May come from MP3 320 or Opus: the sound cuts off at %@ kHz. Some genuine CDs do this too.";
+"Brak śladów kompresji stratnej." = "No traces of lossy compression.";
+"Za mało wysokich tonów, żeby to ocenić." = "Not enough high frequencies to tell.";
+"Przerwij sprawdzanie jakości" = "Stop checking quality";
+"Sprawdź, czy naprawdę bezstratny" = "Check if really lossless";
+"Tylko podejrzane" = "Suspicious only";
+"Pliki bezstratne, które wyglądają na przerobione z MP3. Sprawdzisz je z menu pod prawym przyciskiem." = "Lossless files that look converted from MP3. Check them from the right-click menu.";

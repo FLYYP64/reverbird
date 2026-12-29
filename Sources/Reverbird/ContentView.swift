@@ -83,6 +83,7 @@ struct ContentView: View {
                     if let position = model.queuePosition(track.id) {
                         Text("[\(position)]").foregroundStyle(skin.accent).monospacedDigit().help("Miejsce w kolejce")
                     }
+                    if let check = model.losslessCheck(track), [.suspect, .uncertain].contains(check.verdict) { LosslessMark(check: check) }
                     if model.rating(track) > 0 {
                         Text(String(repeating: "★", count: model.rating(track))).font(.caption2).foregroundStyle(skin.accent)
                     }
@@ -115,6 +116,7 @@ struct ContentView: View {
                 Divider()
                 Button("Edytuj tagi…") { tools.editTags(model.playlist.tracks.filter { ids.contains($0.id) }) }
                 Button("Konwertuj…") { tools.convert(model.playlist.tracks.filter { ids.contains($0.id) }) }
+                LosslessButton(model: model) { model.playlist.tracks.filter { ids.contains($0.id) } }
                 Divider()
                 Button("Usuń z listy") { model.remove(ids) }
             }

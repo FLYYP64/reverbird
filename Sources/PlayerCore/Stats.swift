@@ -6,6 +6,7 @@ public struct TrackStats: Codable, Equatable, Sendable {
     public var playCount = 0
     public var lastPlayed: Date?
     public var added: Date?
+    public var lossless: LosslessCheck?   // `nil` = nie sprawdzano
     public init() {}
 }
 
